@@ -1,12 +1,16 @@
-require('dotenv').config();
+import dotenv from 'dotenv';
+import express from 'express';
+import mongoose from 'mongoose';
+import studentRoutes from './routes/studentRoutes.js';
 
-const express = require('express');
-const mongoose = require('mongoose');
-const studentRoutes = require("./routes/studentRoutes");
+dotenv.config();
 
 const app = express();
+
+// middleware
 app.use(express.json());
 
+// Routes
 app.use("/api/students", studentRoutes);
 
 

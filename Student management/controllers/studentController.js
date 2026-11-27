@@ -1,8 +1,9 @@
+import mongoose from 'mongoose';
+import Student from '../models/Student.js';
 
-const Student = require('../models/student');
 
 // Create Student
-createStudent = async (req, res) => {
+export const createStudent = async (req, res) => {
     try {
         const { name, email, phone, age, course } = req.body;
 
@@ -26,13 +27,136 @@ createStudent = async (req, res) => {
     }
 };
 
-getAllStudents = async (req, res) => {}
+//Get all students
+export const getAllStudents = async (req, res) => {
+    try {
+        const students = await Student.find();
 
-        
+        res.status(200).json({
+            message: "Students fetched successfully",
+            students
+        });
 
-    
-module.exports = {
-    createStudent,
-    getAllStudents
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
+
+//Get student by ID
+export const getStudentById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid student ID"
+            });
+        }
+
+        const student = await Student.findById(id);
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Student fetched successfully",
+            student
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+// 4. Update Student    
+ export const updateStudent = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid student ID"
+            });
+        }
+
+        const { name, email, phone, age, course } = req.body;
+
+        if (!name || !email || !phone || !age || !course) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        const student = await Student.findByIdAndUpdate(
+            id,
+            { name, email, phone, age, course },
+            { new: true, runValidators: true }
+        );
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Student updated successfully",
+            student
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Email already exists"
+            });
+        }
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+
+// 5. Delete Student
+export const deleteStudent = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid student ID"
+            });
+        }
+
+        const student = await Student.findByIdAndDelete(id);
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Student deleted successfully"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+
+
+
+
 
