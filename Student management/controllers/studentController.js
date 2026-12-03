@@ -1,24 +1,89 @@
 import mongoose from 'mongoose';
 import Student from '../models/Student.js';
-
+import { sendEmail } from '../utils/sendEmail.js';
 
 // Create Student
+// export const createStudent = async (req, res) => {
+//     try {
+//         const { name, email, phone, age, course } = req.body;
+
+//         console.log(req.file);
+
+//         const image = req.file ? req.file.path : "";
+//         console.log(image);
+
+
+//         const student = await Student.create({
+//             name,
+//             email,
+//             phone,
+//             age,
+//             course,
+//             image
+//         });
+
+//         res.status(201).json({
+//             message: "Student created successfully",
+//             student
+//         });
+
+//     } catch (error) {
+//         res.status(500).json({
+//             message: error.message
+//         });
+//     }
+// };
+
+
+
 export const createStudent = async (req, res) => {
     try {
         const { name, email, phone, age, course } = req.body;
+
+        console.log("FILE:", req.file);
+        console.log("IMAGE PATH:", req.file?.path);
+
+        const image = req.file?.path || "";
 
         const student = await Student.create({
             name,
             email,
             phone,
             age,
-            course
+            course,
+            image
         });
+
+        console.log("SAVED IMAGE:", student.image);
+
+        // Send Welcome Email
+        try {
+            await sendEmail(
+                email,
+                'Welcome to Student Management System',
+                `Hello ${name},
+
+Your registration was successful!
+
+Welcome to our Student Management System.
+
+Thank you!`
+            );
+
+            console.log('Welcome email sent successfully');
+
+        } catch (emailError) {
+            console.log('Email sending failed:', emailError.message);
+        }
 
         res.status(201).json({
             message: "Student created successfully",
             student
         });
+
+        
+
+        
 
     } catch (error) {
         res.status(500).json({
@@ -26,6 +91,7 @@ export const createStudent = async (req, res) => {
         });
     }
 };
+
 
 //Get all students
 export const getAllStudents = async (req, res) => {
@@ -76,7 +142,7 @@ export const getStudentById = async (req, res) => {
 };
 
 // 4. Update Student    
- export const updateStudent = async (req, res) => {
+export const updateStudent = async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -93,6 +159,9 @@ export const getStudentById = async (req, res) => {
                 message: "All fields are required"
             });
         }
+
+        const updateData = { name, email, phone, age, course }
+
 
         const student = await Student.findByIdAndUpdate(
             id,
